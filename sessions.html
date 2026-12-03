@@ -11,53 +11,78 @@
   <h3>Sessions</h3>
   <canvas id="sessions"></canvas>
   <script>
+    function formattime(t) {
+      let str = '';
+      let h = Math.trunc(t/60);
+      t -= h*60;
+      let m = Math.trunc(t);
+      t -= m;
+      t *= 60;
+      let s = Math.trunc(t);
+      if (h>0) {
+        str += `${h}h`;
+      }
+      if (m>0) {
+        if (str.length) str += ' ';
+        str += `${m} min`;
+      }
+      if (h<1 && m<6 && s>0) {
+        if (str.length) str += ' ';
+        str += `${s} s`;
+      } else if (!h && !m) {
+        str += `${s} s`;
+      }
+      return str;
+    }
 const ctx = document.getElementById('sessions').getContext('2d');
 const sessions = JSON.parse(localStorage.getItem("sessions"));
 var data = null;
-if (sessions) {
+if (!sessions) {
+  ctx.font = "48px sans-serif";
+  ctx.fillText("No sessions !", 10, 50);
+} else {
   data = Object.keys(sessions).map(k => ({x: k, y: sessions[k].time/60}));
-}
-
-new Chart(ctx, {
-  type: 'line',
-  data: {
-    datasets: [{
-      label: 'session time',
-      data: data
-    }]
-  },
-  options: {
-    scales: {
-      x: {
-        type: 'time',
-        time: {
-          unit: 'day',
-          tooltipFormat: 'dd/MM/yyyy', 
-          displayFormats: {
-            day: 'dd/MM/yyyy'
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      datasets: [{
+        label: 'session time',
+        data: data
+      }]
+    },
+    options: {
+      scales: {
+        x: {
+          type: 'time',
+          time: {
+            unit: 'day',
+            tooltipFormat: 'dd/MM/yyyy', 
+            displayFormats: {
+              day: 'dd/MM/yyyy'
+            }
+          },
+          ticks: {
+            source: 'data'
           }
         },
-        ticks: {
-          source: 'data'
+        y: {
+          beginAtZero: true
         }
       },
-      y: {
-        beginAtZero: true
-      }
-    },
-    plugins: {
-      tooltip: {
-        callbacks: {
-          label: function(context) {
-            const label = context.dataset.label || '';
-            const valeur = Math.round(context.parsed.y*10)/10;
-            return `${label} : ${valeur} min`;
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const label = context.dataset.label || '';
+              const valeur = formattime(context.parsed.y);
+              return `${label} : ${valeur}`;
+            }
           }
         }
       }
     }
-  }
-});
+  });
+}
   </script>
 </body>
 </html>

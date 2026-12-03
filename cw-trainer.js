@@ -675,9 +675,15 @@ async function verifyLearn(e) {
     cwchecking = false;
     return;
   }
-  if (iptlearn.value == ' ' && CWPlayer.cleanText(lastkey ?? '').length) {
-    // espace : on rejoue
-    iptlearn.value = lastkey;
+  if (iptlearn.value == ' ') {
+    if (CWPlayer.cleanText(lastkey ?? '').length) {
+      // espace : on rejoue
+      iptlearn.value = lastkey;
+    } else {
+      cwchecking = false;
+      iptlearn.value = '';
+      return;
+    }
   }
   let cwcar = CWPlayer.cleanText(iptlearn.value);
   if (!cwcar.length) {
